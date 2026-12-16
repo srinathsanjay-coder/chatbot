@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AetherBot Mobile</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+    p { color: #cbd5e1; font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #a5b4fc; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      padding: 0 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    button {
+      width: 100%;
+      height: 46px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #94a3b8;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    code { color: #c7d2fe; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <div class="badge">A</div>
+      <span>AetherBot Mobile</span>
+    </div>
+    <p>Connect this Android app to your hosted AetherBot SaaS URL (or your local Wi-Fi server).</p>
+
+    <form id="connectForm">
+      <label for="serverUrl">Server URL (HTTPS, USB localhost, or Wi-Fi)</label>
+      <input
+        id="serverUrl"
+        type="url"
+        required
+        placeholder="https://your-aetherbot-domain.com"
+      />
+      <button type="submit">Open AetherBot Workspace</button>
+    </form>
+
+    <div class="hint">
+      <strong>USB Connected Phone:</strong> Use <code>http://localhost:3000</code><br />
+      <strong>Same Wi-Fi Phone:</strong> Use <code>http://172.20.10.2:3000</code><br />
+      <strong>Production Hosting:</strong> Enter your deployed HTTPS URL.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById("serverUrl");
+      var saved = localStorage.getItem("aetherbot_mobile_server_url");
+      if (saved && /^https?:\/\//i.test(saved)) {
+        input.value = saved;
+        window.location.replace(saved);
+        return;
+      }
+      input.value = "http://localhost:3000";
+
+      document.getElementById("connectForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var url = input.value.trim().replace(/\/$/, "");
+        if (!/^https?:\/\//i.test(url)) {
+          alert("Please enter a valid http:// or https:// URL.");
+          return;
+        }
+        localStorage.setItem("aetherbot_mobile_server_url", url);
+        window.location.replace(url);
+      });
+    })();
+  </script>
+</body>
+</html>

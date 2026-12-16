@@ -1,0 +1,8 @@
+# Replace with your actual domain and API subdomain before running docker compose -f docker-compose.prod.yml up -d
+{$APP_DOMAIN:localhost} {
+    reverse_proxy frontend:3000
+}
+
+{$API_DOMAIN:api.localhost} {
+    reverse_proxy backend:8000
+}
