@@ -7,6 +7,8 @@ const allowedOrigins = [
   "172.20.10.2",
   "http://localhost:3000",
   "http://172.20.10.2:3000",
+  "aetherbot-frontend.onrender.com",
+  "aetherbot-backend.onrender.com",
   "aetherbot-saas.web.app",
   "aetherbot-saas.firebaseapp.com",
   "*.web.app",
