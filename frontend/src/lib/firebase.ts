@@ -1,6 +1,13 @@
 import { FirebaseApp, getApp, getApps, initializeApp } from "firebase/app";
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
+
+interface NativeGoogleAuthPluginInterface {
+  signIn(): Promise<{ idToken: string; email?: string; displayName?: string }>;
+  signOut(): Promise<void>;
+}
+
+const NativeGoogleAuth = registerPlugin<NativeGoogleAuthPluginInterface>("NativeGoogleAuth");
 import {
   Auth,
   GoogleAuthProvider,
@@ -62,8 +69,19 @@ export async function signInWithGoogle(): Promise<FirebaseUser | null> {
   const auth = getFirebaseAuth();
 
   if (Capacitor.isNativePlatform()) {
-    const nativeResult = await FirebaseAuthentication.signInWithGoogle();
-    const idToken = nativeResult.credential?.idToken;
+    let idToken: string | undefined;
+    try {
+      const res = await NativeGoogleAuth.signIn();
+      idToken = res?.idToken;
+    } catch (nativeErr: unknown) {
+      const msg = nativeErr instanceof Error ? nativeErr.message : String(nativeErr);
+      if (msg.includes("not implemented")) {
+        const fbRes = await FirebaseAuthentication.signInWithGoogle();
+        idToken = fbRes.credential?.idToken;
+      } else {
+        throw nativeErr;
+      }
+    }
     if (!idToken) {
       throw new Error(
         "Native Google Sign-In did not return an ID token. Ensure Android app ai.aetherbot.saas + SHA-1 is registered and google-services.json is included in the APK build."
@@ -135,6 +153,7 @@ export async function resetPassword(email: string): Promise<void> {
 export async function logoutFirebase(): Promise<void> {
   if (!isFirebaseConfigured()) return;
   if (Capacitor.isNativePlatform()) {
+    await NativeGoogleAuth.signOut().catch(() => null);
     await FirebaseAuthentication.signOut().catch(() => null);
   }
   const auth = getFirebaseAuth();
