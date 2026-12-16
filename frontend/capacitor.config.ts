@@ -3,13 +3,15 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const serverUrl = process.env.CAPACITOR_SERVER_URL?.trim();
 
 const allowedOrigins = [
+  "localhost",
+  "172.20.10.2",
   "http://localhost:3000",
   "http://172.20.10.2:3000",
-  "https://aetherbot-saas.web.app",
-  "https://aetherbot-saas.firebaseapp.com",
-  "https://*.web.app",
-  "https://*.onrender.com",
-  "https://*.vercel.app",
+  "aetherbot-saas.web.app",
+  "aetherbot-saas.firebaseapp.com",
+  "*.web.app",
+  "*.onrender.com",
+  "*.vercel.app",
 ];
 
 const config: CapacitorConfig = {
