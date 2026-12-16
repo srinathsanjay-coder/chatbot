@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from app.api.v1 import admin, analytics, auth, billing, chatbots, integrations, knowledge, public, tenants
 from app.core.config import get_settings
@@ -14,6 +15,9 @@ from app.services.seed import seed_default_plans
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_firebase_admin()
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:

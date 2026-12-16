@@ -12,6 +12,10 @@ class Base(DeclarativeBase):
 def _create_engine():
     settings = get_settings()
     url = settings.DATABASE_URL
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://") :]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://") :]
     connect_args = {}
     if url.startswith("sqlite"):
         connect_args = {"check_same_thread": False}

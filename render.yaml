@@ -1,14 +1,13 @@
 services:
-  - type: pserv
+  - type: keyvalue
     name: aetherbot-redis
-    env: docker
-    plan: starter
-    image:
-      url: docker.io/library/redis:7-alpine
+    plan: free
+    ipAllowList: []
 
   - type: web
     name: aetherbot-backend
     runtime: docker
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /health
@@ -25,9 +24,9 @@ services:
           property: connectionString
       - key: REDIS_URL
         fromService:
-          type: pserv
+          type: keyvalue
           name: aetherbot-redis
-          property: hostport
+          property: connectionString
       - key: FIREBASE_PROJECT_ID
         sync: false
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
@@ -49,9 +48,11 @@ services:
 
   - type: web
     name: aetherbot-frontend
-    runtime: docker
-    dockerfilePath: ./frontend/Dockerfile
-    dockerContext: ./frontend
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
     envVars:
       - key: NEXT_PUBLIC_API_URL
         sync: false
@@ -70,5 +71,5 @@ services:
 
 databases:
   - name: aetherbot-postgres
-    plan: basic-256mb
+    plan: free
     postgresMajorVersion: "16"
